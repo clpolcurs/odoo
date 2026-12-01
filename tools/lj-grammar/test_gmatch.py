@@ -23,6 +23,14 @@ from gmatch import Analysed, Pattern, blocks, examples, resolve, unmarked_exampl
         ("さえ…ば", "お金さえあれば何でもできる。", True),
         ("も…なら…も", "授業に遅れようものなら教室にも入れない。", False),  # pieces must be whole words
         ("を…Nとする", "自然保護を目的とするグループ", True),
+        ("Vますます", "毎日日本語を勉強します。", True),
+        ("Vますます", "昨日は雨が降りませんでした。", True),
+        ("Vますます", "いらっしゃいませ。", False),  # the imperative is not the polite ending
+        ("なさいます", "お帰りなさいませ。", True),  # a verb with its ます keeps its imperative
+        ("ので", "雨なので、出かけません。", True),
+        ("ので", "その方がいいのではないか。", False),  # the copula goes on: のではないか
+        ("ので", "それが答えなのである。", False),
+        ("ので", "失敗したのでもない。", False),
         ("を…Nとする", "時代を迎えようとしていた。", False),
         ("かのようだ", "まるで見てきたかのように話した。", True),  # な/に forms after よう
         ("ものなら", "ものです。", False),  # なら is that exact form

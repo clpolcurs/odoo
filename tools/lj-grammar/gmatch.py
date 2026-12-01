@@ -217,6 +217,9 @@ def _stem_regex(token, previous=None):
     if surface == "ない" and (pos[0] in ("助動詞", "形容詞")):
         return NAI, None
     if surface == "ます":
+        if previous is None:  # ます alone (Vますます): ませ only in ません, まし in ました, まして, not the
+            # imperative of いらっしゃいませ; a verb with its ます (なさいます) keeps it, お帰りなさいませ
+            return "(?:ます|まし(?=た|て)|ませ(?=ん)|ましょ)", None
         return "(?:ます|まし|ませ|ましょ)", None
     lemma = ("lemma", (token.dictionary_form(), token.normalized_form()))
     if ctype.startswith("サ行変格") and surface.endswith("する"):
@@ -334,6 +337,7 @@ class Analysed:
         self.starts = {t.begin() for t in self.tokens}
         self.ends = {t.end() for t in self.tokens}
         self.ending_at = {t.end(): t for t in self.tokens}
+        self.starting_at = {t.begin(): t for t in self.tokens}
 
     def token_at(self, pos):
         for t in self.tokens:
@@ -346,12 +350,27 @@ class Analysed:
             return self._slot_matches(pattern)
         found = []
         for m in pattern.regex.finditer(self.text):
-            if all(
-                self._segment_ok(seg, m.start(i + 1), m.end(i + 1), first=(i == 0))
-                for i, seg in enumerate(pattern.segments)
-            ) and self._last_word_ok(pattern.segments[-1].check, m):
+            if (
+                all(
+                    self._segment_ok(seg, m.start(i + 1), m.end(i + 1), first=(i == 0))
+                    for i, seg in enumerate(pattern.segments)
+                )
+                and self._last_word_ok(pattern.segments[-1].check, m)
+                and not self._copula_goes_on(m.end())
+            ):
                 found.append((m.start(), m.end()))
         return found
+
+    def _copula_goes_on(self, end):
+        """The match ends in the で of だ and the sentence goes on with は, も or ある: the で of のではないか,
+        のでもない and のである is the copula going on, not ので (because), which Sudachi splits the same way."""
+        token, after = self.ending_at.get(end), self.starting_at.get(end)
+        if token is None or after is None or token.surface() != "で" or token.part_of_speech()[0] != "助動詞":
+            return False
+        pos = after.part_of_speech()
+        return (pos[1] == "係助詞" and after.surface() in ("は", "も")) or (
+            pos[0] == "動詞" and after.dictionary_form() == "ある"
+        )
 
     def _slot_matches(self, pattern):
         """～ is one word, not punctuation: the piece before it ends where the word starts, the piece after it
@@ -371,7 +390,12 @@ class Analysed:
                 ):
                     continue
             m = pattern.regex.match(self.text, token.end())
-            if m and self._segment_ok(after, m.start(), m.end(), first=False) and self._last_word_ok(after.check, m):
+            if (
+                m
+                and self._segment_ok(after, m.start(), m.end(), first=False)
+                and self._last_word_ok(after.check, m)
+                and not self._copula_goes_on(m.end())
+            ):
                 found.append((start, m.end()))
         return found
 

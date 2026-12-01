@@ -27,6 +27,10 @@ Quy tắc khớp (Sudachi, chế độ tách C):
 - Chỉ từ cuối ở dạng từ điển mới được chia: `ものなら`, `かのように` khớp đúng dạng đó. Từ được chia phải đúng là từ
   đó (`ぶる` không khớp 10年ぶり, `でる` không khớp で của 原因で), và `です` ở cuối mẫu không khớp だ quá khứ (飲んだ).
 - いう của という, そういう không tính là `Vる`: `Vることだ` không khớp ということだ (nghe nói).
+- `ます` đứng một mình (`Vますます`) không khớp thể mệnh lệnh ませ của いらっしゃいませ: ませ chỉ tính trong ません,
+  まし trong ました, まして; mẫu có động từ trước ます (`なさいます`) vẫn khớp なさいませ.
+- Mẫu kết thúc bằng で của だ (`ので`, `病気で`) không khớp khi câu đi tiếp bằng は, も hay ある: で của のではないか,
+  のでもない, のである là だ đang nói tiếp, không phải ので (vì); Sudachi tách hai cách dùng này như nhau.
 - Chỗ khớp của điểm này nằm trong chỗ khớp dài hơn của điểm khác thì điểm dài hơn thắng (に限って thắng
   に限る, のみならず thắng のみ); dài bằng nhau thì giữ cả hai. Mẫu có `…` không lấn mẫu khác.
 - Khớp trên chữ đã bỏ khoảng trắng giữa hai chữ tiếng Nhật (Minna viết cách từng cụm: コンピューターが あります)
