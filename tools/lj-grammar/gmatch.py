@@ -19,7 +19,9 @@ Sudachi word boundary (so まい does not match しまい), except right after a
 and a pattern that does not end with a
 conjugating word must also end at one (so ことか does not match ことから).
 Where matches of several points overlap, the longer one that contains the others wins (に限って over
-に限る, のみならず over のみ); matches of the same length are all kept.
+に限る, のみならず over のみ); matches of the same length are all kept, except that a noun reading gives way
+to a na-adjective one of the same words: Aなにする over Nにする, since むだにする is to waste, not to choose
+waste (NihonGo BUG-045).
 """
 
 import re
@@ -449,12 +451,18 @@ def compile_all(patterns):
 
 def resolve(found):
     """found: [(point, pattern, start, end)] in one sentence; drop matches contained in a longer match of
-    another point (same-length overlaps are all kept). A match with a gap (…) never hides another one."""
+    another point (same-length overlaps are all kept). A match with a gap (…) never hides another one. A match
+    led by N gives way to one led by Aな on the same words with the same rest (Nにする to Aなにする)."""
     keep = []
     for f in found:
-        _, _, s, e = f
-        if not any(
+        _, p, s, e = f
+        if any(
             o[0] != f[0] and GAP not in o[1] and o[2] <= s and e <= o[3] and (o[3] - o[2]) > (e - s) for o in found
         ):
-            keep.append(f)
+            continue
+        if p.startswith("N") and any(
+            o[2] == s and o[3] == e and o[1].startswith("Aな") and o[1][2:] == p[1:] for o in found
+        ):
+            continue
+        keep.append(f)
     return keep

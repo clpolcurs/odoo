@@ -108,6 +108,20 @@ def test_longer_match_of_another_point_wins():
     assert {f[0] for f in resolve(found)} == {"2506"}
 
 
+
+def test_na_adjective_reading_wins_over_the_noun_reading_of_the_same_words():
+    patterns = (("842", "Aなにする"), ("843", "Nにする"))
+
+    def kept(text):
+        sentence = Analysed(text)
+        found = [(point, p, s, e) for point, p in patterns for s, e in sentence.matches(Pattern(p))]
+        return {f[0] for f in found}, {f[0] for f in resolve(found)}
+
+    # むだ is a noun that can be a na-adjective: both read it, the adjective wins
+    assert kept("時間をむだにせず、勉強する。") == ({"842", "843"}, {"842"})
+    # コーヒー is a noun only
+    assert kept("私はコーヒーにします。") == ({"843"}, {"843"})
+
 def test_unmarked_examples_are_numbered_lines_and_dialogues_outside_exercises():
     markup = (
         "<p>「<<際 - さい>>」は<<説明書 - せつめいしょ>>で<<使 - つか>>う。</p>"
