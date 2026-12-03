@@ -1,8 +1,0 @@
-.venv/
-__pycache__/
-*.py[co]
-.pytest_cache/
-# downloaded audio, what the recogniser heard, models and reports
-data/
-# proposals hold the text of the textbooks, and this repository is public
-proposals/

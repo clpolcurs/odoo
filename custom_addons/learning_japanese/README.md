@@ -2,7 +2,7 @@
 
 Addon có thêm REST API `/api/lj/v1` cho hai bên dùng:
 
-- **lj-mcp** (`tools/lj-mcp`): Claude đọc và sửa nội dung qua MCP.
+- **lj-mcp**: Claude đọc và sửa nội dung qua MCP (công cụ này không còn ở repo này).
 - **NihonGo**: đồng bộ một chiều nội dung đã xuất bản (change feed + snapshot), chỉ đọc.
 
 Hợp đồng đầy đủ nằm ở [`static/api/openapi.yaml`](static/api/openapi.yaml).
@@ -66,7 +66,7 @@ Hợp đồng đầy đủ nằm ở [`static/api/openapi.yaml`](static/api/open
   thẻ đó: client đặt `html` vào markup bằng `PATCH`. `GET /attachments/{id}` chỉ phục vụ ảnh mà markup của một bài trỏ
   tới.
 - Mốc thời gian của audio gắn với file audio qua `audio_sha1`: `PUT .../audio-cues` từ chối (`409`) mốc làm cho file
-  khác file bài đang có. Thay file audio thì mốc cũ vẫn nằm đó nhưng NihonGo bỏ qua; chạy lại `tools/lj-audio-cues`.
+  khác file bài đang có. Thay file audio thì mốc cũ vẫn nằm đó nhưng NihonGo bỏ qua; chạy lại công cụ tính mốc audio.
   `audio_cues` rỗng không tính vào `version`, nên thêm trường này không đổi version của bài nào.
 - Change feed: `GET /changes?after=<cursor>`; con trỏ có dạng `<txid>-<seq>` và chỉ trả sự kiện của
   transaction đã kết thúc, nên không bỏ sót khi nhiều transaction commit lệch thứ tự.
